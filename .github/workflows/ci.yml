@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  template:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.6']
+    env:
+      IMAGE: ghcr.io/zephyrus-framework/php:${{ matrix.php }}-dev
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Test the tree a user receives from create-project, not the checkout.
+      - name: Export the template
+        run: |
+          mkdir "$RUNNER_TEMP/project"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/project"
+          test ! -e "$RUNNER_TEMP/project/.github"
+
+      - name: Install and create .env
+        working-directory: ${{ runner.temp }}/project
+        run: |
+          run() { docker run --rm -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer -v "$PWD":/app -w /app "$IMAGE" "$@"; }
+          run composer install --no-interaction
+          run php bin/create-env.php
+          grep -Eq '^ENCRYPTION_KEY=.+' .env
+
+      # The template pins 8.6-dev; the override is written here and never shipped.
+      - name: Start the stack
+        working-directory: ${{ runner.temp }}/project
+        run: |
+          printf 'services:\n  webserver:\n    image: %s\n' "$IMAGE" > docker-compose.override.yml
+          docker compose up -d --wait
+
+      - name: Check the running application
+        working-directory: ${{ runner.temp }}/project
+        run: |
+          docker compose exec -T webserver php -v | head -n 1 | grep -F "PHP ${{ matrix.php }}."
+          # The webserver has no healthcheck: --wait returns before Apache accepts connections.
+          curl -sS --fail --retry 20 --retry-delay 1 --retry-connrefused --retry-all-errors http://127.0.0.1:8080/ | grep -F 'Your application is ready.'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/no-such-page)" = 404
+          docker compose logs webserver > "$RUNNER_TEMP/webserver.log"
+          ! grep -E 'PHP (Deprecated|Warning|Notice|Fatal error)' "$RUNNER_TEMP/webserver.log"
+
+      - name: Stop the stack
+        if: always()
+        working-directory: ${{ runner.temp }}/project
+        run: docker compose down -v
