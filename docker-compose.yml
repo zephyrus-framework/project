@@ -1,6 +1,6 @@
 services:
   webserver:
-    image: ghcr.io/zephyrus-framework/php:8.4-dev
+    image: ghcr.io/zephyrus-framework/php:8.6-dev
     ports:
       - "127.0.0.1:${APP_PORT:-8080}:80"
       - "127.0.0.1:${MAIL_PORT:-1080}:1080"

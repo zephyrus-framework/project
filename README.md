@@ -10,7 +10,7 @@ The official application template for the [Zephyrus](https://github.com/zephyrus
 
 You need Docker with Compose. Create the project one of two ways.
 
-With PHP 8.4 (`intl`, `mbstring` and `sodium` extensions) and Composer on your machine:
+With PHP 8.4 or later (`intl`, `mbstring` and `sodium` extensions) and Composer on your machine:
 
 ```bash
 composer create-project zephyrus-framework/project my-app
@@ -19,7 +19,7 @@ composer create-project zephyrus-framework/project my-app
 With Docker only, run the same command in the Zephyrus PHP image, as your own user:
 
 ```bash
-docker run --rm -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer -v "$PWD":/app -w /app ghcr.io/zephyrus-framework/php:8.4-dev composer create-project zephyrus-framework/project my-app
+docker run --rm -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer -v "$PWD":/app -w /app ghcr.io/zephyrus-framework/php:8.6-dev composer create-project zephyrus-framework/project my-app
 ```
 
 Either way, Composer installs the dependencies and creates `.env` with a fresh `ENCRYPTION_KEY`. Then start it:
@@ -85,8 +85,8 @@ database:
 `.env` is not committed. On a fresh clone of your project, run `composer install`, then `php bin/create-env.php`: it copies `.env.example` to `.env` and generates the key. The example ships with working defaults for the Docker setup. With Docker only:
 
 ```bash
-docker run --rm -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer -v "$PWD":/app -w /app ghcr.io/zephyrus-framework/php:8.4-dev composer install
-docker run --rm -u "$(id -u):$(id -g)" -v "$PWD":/app -w /app ghcr.io/zephyrus-framework/php:8.4-dev php bin/create-env.php
+docker run --rm -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer -v "$PWD":/app -w /app ghcr.io/zephyrus-framework/php:8.6-dev composer install
+docker run --rm -u "$(id -u):$(id -g)" -v "$PWD":/app -w /app ghcr.io/zephyrus-framework/php:8.6-dev php bin/create-env.php
 ```
 
 The example's values are for development: on a server, set `APP_ENV=production` and `APP_DEBUG=false` in `.env`. Without `.env`, `config.yml` falls back to `production` with debug off.
@@ -97,11 +97,11 @@ The body size limit (10 MB) is written in six places that must agree: `security.
 
 ## Docker Environment
 
-The included `docker-compose.yml` runs the official `postgres:17` image and `ghcr.io/zephyrus-framework/php:8.4-dev` (PHP 8.4 with Apache and MailCatcher), and provides:
+The included `docker-compose.yml` runs the official `postgres:17` image and `ghcr.io/zephyrus-framework/php:8.6-dev` (PHP 8.6 with Apache and MailCatcher), and provides:
 
 | Service | Address | Purpose |
 |---|---|---|
-| **PHP/Apache** | `127.0.0.1:8080` | Application server (PHP 8.4) |
+| **PHP/Apache** | `127.0.0.1:8080` | Application server (PHP 8.6) |
 | **MailCatcher** | `127.0.0.1:1080` | Email testing UI (SMTP on `localhost:1025` inside the container) |
 | **PostgreSQL** | `database:5432` | Database (auto-initialized from `sql/init.sql`), reachable from the application only |
 
