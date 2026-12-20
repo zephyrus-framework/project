@@ -10,7 +10,7 @@ The official application template for the [Zephyrus](https://github.com/zephyrus
 
 You need Docker with Compose. Create the project one of two ways.
 
-With PHP 8.4 or later (`intl`, `mbstring` and `sodium` extensions) and Composer on your machine:
+With PHP 8.5 or later (`intl`, `mbstring` and `sodium` extensions) and Composer on your machine:
 
 ```bash
 composer create-project zephyrus-framework/project my-app
@@ -135,7 +135,7 @@ docker compose up
 
 ## Running Without Docker
 
-You need PHP 8.4+ with the `intl`, `mbstring`, `pdo_pgsql` and `sodium` extensions, and a PostgreSQL server. Set `DB_HOST` and the other `DB_` values in `.env` to reach it, then:
+You need PHP 8.5+ with the `intl`, `mbstring`, `pdo_pgsql` and `sodium` extensions, and a PostgreSQL server. Set `DB_HOST` and the other `DB_` values in `.env` to reach it, then:
 
 ```bash
 php -d post_max_size=10M -d upload_max_filesize=10M -S 127.0.0.1:8080 -t public
